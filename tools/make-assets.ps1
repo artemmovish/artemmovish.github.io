@@ -95,18 +95,21 @@ $locText = 'Витебск, Беларусь  ·  удалённо / гибри�
 $locSize = $g.MeasureString($locText, $fontLoc)
 $g.DrawString($locText, $fontLoc, $muted, (1200 - 84 - $locSize.Width), 562)
 
-# Монограмма справа
+# Фото-аватар справа
 $tileX = 932; $tileY = 148; $tileS = 190
 $shadowPath = New-RoundedRectPath $tileX ($tileY + 12) $tileS $tileS 44
 $tileShadow = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(55, 0, 0, 0))
 $g.FillPath($tileShadow, $shadowPath)
 $tileRect = New-Object System.Drawing.Rectangle $tileX, $tileY, $tileS, $tileS
-$tileBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush $tileRect, ([System.Drawing.Color]::FromArgb(37, 99, 235)), ([System.Drawing.Color]::FromArgb(14, 165, 233)), 45
 $tilePath = New-RoundedRectPath $tileX $tileY $tileS $tileS 44
-$g.FillPath($tileBrush, $tilePath)
-$fontMono = New-Object System.Drawing.Font 'Segoe UI', 80, ([System.Drawing.FontStyle]::Bold)
-$monoSize = $g.MeasureString('АБ', $fontMono)
-$g.DrawString('АБ', $fontMono, $white, ($tileX + ($tileS - $monoSize.Width) / 2 + 2), ($tileY + ($tileS - $monoSize.Height) / 2 + 2))
+$avatar = [System.Drawing.Image]::FromFile((Join-Path $outDir 'avatar.jpg'))
+$state = $g.Save()
+$g.SetClip($tilePath)
+$g.DrawImage($avatar, $tileRect)
+$g.Restore($state)
+$avatar.Dispose()
+$tilePen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(120, 255, 255, 255)), 2
+$g.DrawPath($tilePen, $tilePath)
 
 # Подпись под монограммой
 $fontBadge = New-Object System.Drawing.Font 'Segoe UI', 15.5, ([System.Drawing.FontStyle]::Bold)
@@ -122,12 +125,9 @@ $bmp.Dispose()
 $S = 180
 $icon = New-Object System.Drawing.Bitmap $S, $S
 $ig = New-AntialiasGraphics $icon
-$irect = New-Object System.Drawing.Rectangle 0, 0, $S, $S
-$ibg = New-Object System.Drawing.Drawing2D.LinearGradientBrush $irect, ([System.Drawing.Color]::FromArgb(37, 99, 235)), ([System.Drawing.Color]::FromArgb(14, 165, 233)), 45
-$ig.FillRectangle($ibg, $irect)
-$fontIcon = New-Object System.Drawing.Font 'Segoe UI', 72, ([System.Drawing.FontStyle]::Bold)
-$isize = $ig.MeasureString('АБ', $fontIcon)
-$ig.DrawString('АБ', $fontIcon, [System.Drawing.Brushes]::White, (($S - $isize.Width) / 2 + 2), (($S - $isize.Height) / 2 + 1))
+$iconAvatar = [System.Drawing.Image]::FromFile((Join-Path $outDir 'avatar.jpg'))
+$ig.DrawImage($iconAvatar, 0, 0, $S, $S)
+$iconAvatar.Dispose()
 $ig.Dispose()
 $icon.Save((Join-Path $outDir 'apple-touch-icon.png'), [System.Drawing.Imaging.ImageFormat]::Png)
 $icon.Dispose()
